@@ -789,6 +789,51 @@
     }
   }
 
+  // ── SOUND ──
+  let audioCtx = null;
+
+  function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+  }
+
+  function playMatch() {
+    // ピンポーン：明るい2音
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    [[880, 0, 0.15], [1320, 0.18, 0.25]].forEach(([freq, delay, dur]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.4, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+      osc.start(now + delay);
+      osc.stop(now + delay + dur + 0.05);
+    });
+  }
+
+  function playMismatch() {
+    // ブブー：低い2音
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    [[180, 0, 0.18], [150, 0.22, 0.25]].forEach(([freq, delay, dur]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sawtooth';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.4, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+      osc.start(now + delay);
+      osc.stop(now + delay + dur + 0.05);
+    });
+  }
+
+  // AudioContextをユーザー操作で初期化（iOS対応）
+  document.addEventListener('touchstart', () => getAudioCtx(), { once: true });
+
   // ── RESULT ──
   function showResult(invoice, item, isMatch) {
     const screen = document.getElementById('screen-result');
@@ -803,9 +848,14 @@
     document.getElementById('r-invoice').textContent = invoice;
     document.getElementById('r-item').textContent = item;
 
-    // Strong vibrate on mismatch
-    if (!isMatch && navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
-    else if (isMatch && navigator.vibrate) navigator.vibrate(150);
+    // 音＋バイブ
+    if (isMatch) {
+      playMatch();
+      if (navigator.vibrate) navigator.vibrate(150);
+    } else {
+      playMismatch();
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+    }
 
     showScreen('result');
   }
