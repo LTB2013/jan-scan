@@ -16,49 +16,51 @@
       --text:#FFFFFF; --text-dim:#888888; --amber:#FFB300;
     }
     html,body { height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:-apple-system,'Helvetica Neue',sans-serif; }
-
     .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; transition:opacity 0.2s,transform 0.2s; }
     .screen.hidden { opacity:0; pointer-events:none; transform:scale(0.97); }
 
-    /* ── LANG SELECT ── */
+    /* LANG */
     #screen-lang { background:var(--bg); gap:12px; }
     .lang-title { font-size:22px; font-weight:900; margin-bottom:8px; }
     .lang-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; max-width:320px; }
-    .lang-btn { height:60px; background:var(--surface); border:1px solid var(--border); border-radius:14px; color:var(--text); font-size:17px; font-weight:700; cursor:pointer; transition:border-color 0.1s,background 0.1s; display:flex; align-items:center; justify-content:center; gap:8px; }
+    .lang-btn { height:60px; background:var(--surface); border:1px solid var(--border); border-radius:14px; color:var(--text); font-size:17px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; }
     .lang-btn:active { background:var(--green-dark); border-color:var(--green); }
 
-    /* ── HOME ── */
+    /* HOME */
     #screen-home { background:var(--bg); gap:0; }
     .home-logo { font-size:13px; font-weight:700; letter-spacing:0.25em; color:var(--green-dark); text-transform:uppercase; margin-bottom:8px; }
     .home-title { font-size:48px; font-weight:900; letter-spacing:-0.03em; line-height:1; margin-bottom:4px; }
     .home-title span { color:var(--green); }
-    .home-sub { font-size:14px; color:var(--text-dim); margin-bottom:48px; }
-    .home-btn { width:100%; max-width:320px; height:72px; background:var(--green); color:#000; border:none; border-radius:16px; font-size:20px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; transition:transform 0.1s; }
+    .home-sub { font-size:14px; color:var(--text-dim); margin-bottom:48px; text-align:center; }
+    .home-btn { width:100%; max-width:320px; height:72px; background:var(--green); color:#000; border:none; border-radius:16px; font-size:20px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; }
     .home-btn:active { transform:scale(0.97); }
-    .home-btn-icon { font-size:28px; }
-    .lang-change-btn { margin-top:16px; width:100%; max-width:320px; height:44px; background:transparent; color:var(--text-dim); border:1px solid var(--border); border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; }
-    .log-btn { margin-top:10px; width:100%; max-width:320px; height:44px; background:transparent; color:var(--text-dim); border:1px solid var(--border); border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; }
+    .sub-btn { margin-top:12px; width:100%; max-width:320px; height:44px; background:transparent; color:var(--text-dim); border:1px solid var(--border); border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; }
 
-    /* ── SCAN ── */
-    #screen-scan { padding:0; }
+    /* SCAN COMMON */
     .scan-header { position:absolute; top:0; left:0; right:0; padding:16px 20px; display:flex; align-items:center; gap:12px; z-index:10; background:linear-gradient(to bottom,rgba(17,17,17,0.95),transparent); }
-    .back-btn { width:40px; height:40px; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .back-btn { width:40px; height:40px; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
     .step-dots { display:flex; gap:6px; }
     .step-dot { width:8px; height:8px; border-radius:50%; background:var(--border); transition:background 0.3s; }
     .step-dot.active { background:var(--green); }
 
+    /* STEP1: OCR */
+    #screen-ocr { padding:0; }
     .camera-wrap { position:relative; width:100%; flex:1; overflow:hidden; background:#000; margin-top:72px; }
-    #video { width:100%; height:100%; object-fit:cover; }
+    #video1 { width:100%; height:100%; object-fit:cover; }
+    #video2 { width:100%; height:100%; object-fit:cover; }
 
-    /* 大きなSTEPバナー */
-    .step-banner { position:absolute; top:0; left:0; right:0; z-index:20; text-align:center; padding:14px 20px 12px; background:rgba(0,0,0,0.82); }
-    .step-num { font-size:13px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:2px; }
-    .step-action { font-size:28px; font-weight:900; line-height:1.1; }
-    .step-banner.s1 .step-num { color:var(--amber); }
-    .step-banner.s1 .step-action { color:var(--amber); }
-    .step-banner.s2 .step-num { color:var(--green); }
-    .step-banner.s2 .step-action { color:var(--green); }
+    /* OCRターゲット枠（横長） */
+    .ocr-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+    .ocr-frame { width:280px; height:70px; position:relative; }
+    .ocr-frame::before,.ocr-frame::after,.ocr-frame>span::before,.ocr-frame>span::after { content:''; position:absolute; width:24px; height:24px; border-color:var(--amber); border-style:solid; }
+    .ocr-frame::before { top:0; left:0; border-width:3px 0 0 3px; }
+    .ocr-frame::after  { top:0; right:0; border-width:3px 3px 0 0; }
+    .ocr-frame>span::before { bottom:0; left:0; border-width:0 0 3px 3px; }
+    .ocr-frame>span::after  { bottom:0; right:0; border-width:0 3px 3px 0; }
+    .ocr-scan-line { position:absolute; top:0; left:4px; right:4px; height:2px; background:linear-gradient(to right,transparent,var(--amber),transparent); animation:scanline 1.5s ease-in-out infinite; }
+    @keyframes scanline { 0%{top:4px;opacity:1} 90%{top:calc(100% - 6px);opacity:1} 100%{top:calc(100% - 6px);opacity:0} }
 
+    /* バーコード枠 */
     .scan-frame-wrap { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
     .scan-frame { width:260px; height:110px; position:relative; }
     .scan-frame::before,.scan-frame::after,.scan-frame>span::before,.scan-frame>span::after { content:''; position:absolute; width:28px; height:28px; border-color:var(--green); border-style:solid; }
@@ -67,42 +69,63 @@
     .scan-frame>span::before { bottom:0; left:0; border-width:0 0 3px 3px; }
     .scan-frame>span::after  { bottom:0; right:0; border-width:0 3px 3px 0; }
     .scan-line { position:absolute; top:0; left:4px; right:4px; height:2px; background:linear-gradient(to right,transparent,var(--green),transparent); animation:scanline 2s ease-in-out infinite; }
-    @keyframes scanline { 0%{top:4px;opacity:1} 90%{top:calc(100% - 6px);opacity:1} 100%{top:calc(100% - 6px);opacity:0} }
 
-    /* STEP1完了オーバーレイ */
-    .scan-ok-overlay { position:absolute; inset:0; background:rgba(0,180,80,0.18); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:30; }
-    .scan-ok-overlay.hidden { display:none; }
-    .scan-ok-icon { font-size:72px; margin-bottom:12px; animation:popIn 0.3s cubic-bezier(0.175,0.885,0.32,1.275); }
-    .scan-ok-code { font-size:18px; font-weight:800; color:#fff; margin-bottom:24px; font-variant-numeric:tabular-nums; letter-spacing:0.05em; }
-    .scan-ok-next { height:60px; width:240px; background:var(--green); color:#000; border:none; border-radius:14px; font-size:20px; font-weight:900; cursor:pointer; }
+    .step-banner { position:absolute; top:0; left:0; right:0; z-index:20; text-align:center; padding:12px 20px 10px; background:rgba(0,0,0,0.82); }
+    .step-num { font-size:12px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:2px; }
+    .step-action { font-size:26px; font-weight:900; line-height:1.1; }
+    .s1 .step-num,.s1 .step-action { color:var(--amber); }
+    .s2 .step-num,.s2 .step-action { color:var(--green); }
+    .invoice-reminder { font-size:13px; color:rgba(255,255,255,0.6); margin-top:3px; font-variant-numeric:tabular-nums; }
 
-    .scan-bottom { padding:16px 24px 32px; background:var(--bg); width:100%; }
-    .scan-status-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:14px; min-height:64px; }
-    .status-icon { font-size:26px; flex-shrink:0; }
-    .status-label { font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); margin-bottom:2px; }
-    .status-code { font-size:19px; font-weight:800; letter-spacing:0.05em; font-variant-numeric:tabular-nums; }
-    .status-code.empty { color:var(--text-dim); font-weight:400; font-size:14px; }
+    .scan-bottom { padding:14px 20px 28px; background:var(--bg); width:100%; }
 
-    /* ── RESULT ── */
+    /* OCR結果ボックス */
+    .ocr-result-box { background:var(--surface); border:2px solid var(--border); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:12px; min-height:64px; transition:border-color 0.2s; }
+    .ocr-result-box.found { border-color:var(--amber); }
+    .ocr-result-icon { font-size:24px; flex-shrink:0; }
+    .ocr-result-text { flex:1; }
+    .ocr-result-label { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim); margin-bottom:2px; }
+    .ocr-result-code { font-size:22px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:0.06em; color:var(--text); }
+    .ocr-result-code.empty { color:var(--text-dim); font-size:14px; font-weight:400; }
+    .ocr-confirm-btn { margin-top:10px; width:100%; height:56px; background:var(--amber); color:#000; border:none; border-radius:13px; font-size:18px; font-weight:900; cursor:pointer; opacity:0.35; transition:opacity 0.2s; }
+    .ocr-confirm-btn.active { opacity:1; }
+
+    /* 修正用テンキー（OCR結果を修正できる） */
+    .fix-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+    .fix-display { flex:1; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:0.06em; min-height:48px; }
+    .fix-display.has-val { border-color:var(--amber); color:var(--amber); }
+    .fix-del { width:44px; height:44px; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text-dim); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .mini-keypad { display:grid; grid-template-columns:repeat(6,1fr); gap:5px; width:100%; margin-bottom:8px; }
+    .mini-key { height:40px; background:var(--surface); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:18px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .mini-key:active { background:#2a2a2a; }
+
+    /* 荷物スキャン */
+    .status-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:12px; min-height:60px; }
+    .status-icon { font-size:24px; flex-shrink:0; }
+    .status-label { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim); margin-bottom:2px; }
+    .status-code { font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; }
+    .status-code.empty { color:var(--text-dim); font-size:14px; font-weight:400; }
+
+    /* RESULT */
     #screen-result { transition:background 0.3s; }
     #screen-result.match { background:#001a0a; }
     #screen-result.mismatch { background:#1a0005; }
     .result-icon { font-size:88px; margin-bottom:12px; animation:popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275); }
     @keyframes popIn { 0%{transform:scale(0.3);opacity:0} 100%{transform:scale(1);opacity:1} }
-    .result-title { font-size:44px; font-weight:900; letter-spacing:-0.02em; margin-bottom:6px; }
+    .result-title { font-size:44px; font-weight:900; margin-bottom:6px; }
     .result-title.match { color:var(--green); }
     .result-title.mismatch { color:var(--red); }
-    .result-codes { background:rgba(255,255,255,0.05); border-radius:14px; padding:14px 18px; width:100%; max-width:320px; margin:16px 0 28px; }
+    .result-codes { background:rgba(255,255,255,0.05); border-radius:14px; padding:14px 18px; width:100%; max-width:320px; margin:16px 0 24px; }
     .result-code-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; }
     .result-code-row+.result-code-row { border-top:1px solid rgba(255,255,255,0.08); }
     .result-code-label { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim); }
     .result-code-val { font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; }
     .result-actions { display:flex; flex-direction:column; gap:10px; width:100%; max-width:320px; }
-    .btn-next { height:64px; background:var(--green); color:#000; border:none; border-radius:14px; font-size:18px; font-weight:800; cursor:pointer; }
-    .btn-next:active { transform:scale(0.97); }
-    .btn-home { height:48px; background:transparent; color:var(--text-dim); border:1px solid var(--border); border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; }
+    .btn-primary { height:64px; background:var(--green); color:#000; border:none; border-radius:14px; font-size:18px; font-weight:800; cursor:pointer; }
+    .btn-primary:active { transform:scale(0.97); }
+    .btn-ghost { height:48px; background:transparent; color:var(--text-dim); border:1px solid var(--border); border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; }
 
-    /* ── LOG ── */
+    /* LOG */
     #screen-log { padding:0; justify-content:flex-start; align-items:stretch; }
     .log-header { padding:56px 20px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; }
     .log-header h2 { flex:1; font-size:20px; font-weight:800; }
@@ -119,11 +142,13 @@
     .log-time { font-size:12px; color:var(--text-dim); }
     .log-codes { font-size:12px; color:var(--text-dim); line-height:1.6; font-variant-numeric:tabular-nums; }
     .log-codes span { color:var(--text); font-weight:600; }
+
+    canvas { display:none; }
   </style>
 </head>
 <body>
 
-<!-- LANG SELECT -->
+<!-- LANG -->
 <div id="screen-lang" class="screen">
   <div class="lang-title">🌏 言語 / Language</div>
   <div class="lang-grid">
@@ -140,54 +165,87 @@
 <div id="screen-home" class="screen hidden">
   <div class="home-logo">Peregre Logistics</div>
   <div class="home-title">JAN<span id="home-title-sub">照合</span></div>
-  <div class="home-sub" id="home-sub">伝票と荷物のバーコードを突き合わせる</div>
-  <button class="home-btn" onclick="startScan()">
-    <span class="home-btn-icon">📦</span>
+  <div class="home-sub" id="home-sub">伝票の数字をカメラで読取→荷物をスキャン</div>
+  <button class="home-btn" onclick="startFlow()">
+    <span style="font-size:26px">📋</span>
     <span id="home-start-label">スキャン開始</span>
   </button>
-  <button class="lang-change-btn" onclick="showScreen('lang')">🌏 言語変更</button>
-  <button class="log-btn" onclick="showLog()" id="home-log-btn">ログを見る</button>
+  <button class="sub-btn" onclick="showScreen('lang')">🌏 言語変更</button>
+  <button class="sub-btn" onclick="showLog()" id="home-log-btn">ログを見る</button>
 </div>
 
-<!-- SCAN -->
-<div id="screen-scan" class="screen hidden">
+<!-- STEP1: OCR -->
+<div id="screen-ocr" class="screen hidden">
   <div class="scan-header">
     <button class="back-btn" onclick="goHome()">←</button>
     <div style="flex:1"></div>
     <div class="step-dots">
-      <div class="step-dot active" id="dot1"></div>
-      <div class="step-dot" id="dot2"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
     </div>
   </div>
-
   <div class="camera-wrap">
-    <video id="video" autoplay playsinline muted></video>
-
-    <div class="step-banner s1" id="step-banner">
-      <div class="step-num" id="step-num-text">STEP 1 / 2</div>
-      <div class="step-action" id="step-action-text">📋 伝票をスキャン</div>
+    <video id="video1" autoplay playsinline muted></video>
+    <div class="step-banner s1">
+      <div class="step-num" id="s1-num">STEP 1 / 2</div>
+      <div class="step-action" id="s1-action">📋 伝票の数字にカメラを向ける</div>
     </div>
+    <div class="ocr-overlay">
+      <div class="ocr-frame"><span></span><div class="ocr-scan-line"></div></div>
+    </div>
+  </div>
+  <div class="scan-bottom">
+    <div class="fix-row">
+      <div class="fix-display" id="fix-display">－</div>
+      <button class="fix-del" onclick="fixDel()">⌫</button>
+    </div>
+    <div class="mini-keypad">
+      <button class="mini-key" onclick="fixKey('1')">1</button>
+      <button class="mini-key" onclick="fixKey('2')">2</button>
+      <button class="mini-key" onclick="fixKey('3')">3</button>
+      <button class="mini-key" onclick="fixKey('4')">4</button>
+      <button class="mini-key" onclick="fixKey('5')">5</button>
+      <button class="mini-key" onclick="fixKey('6')">6</button>
+      <button class="mini-key" onclick="fixKey('7')">7</button>
+      <button class="mini-key" onclick="fixKey('8')">8</button>
+      <button class="mini-key" onclick="fixKey('9')">9</button>
+      <button class="mini-key" onclick="fixKey('0')">0</button>
+      <button class="mini-key" onclick="fixKey('C')" style="font-size:11px;color:var(--red);">CLR</button>
+      <button class="mini-key" onclick="fixKey('.')">・</button>
+    </div>
+    <button class="ocr-confirm-btn" id="ocr-confirm-btn" onclick="confirmOCR()" disabled>
+      <span id="s1-confirm">次へ → 荷物をスキャン</span>
+    </button>
+  </div>
+</div>
 
+<!-- STEP2: バーコードスキャン -->
+<div id="screen-scan" class="screen hidden">
+  <div class="scan-header">
+    <button class="back-btn" onclick="backToOCR()">←</button>
+    <div style="flex:1"></div>
+    <div class="step-dots">
+      <div class="step-dot active"></div>
+      <div class="step-dot active"></div>
+    </div>
+  </div>
+  <div class="camera-wrap">
+    <video id="video2" autoplay playsinline muted></video>
+    <div class="step-banner s2">
+      <div class="step-num" id="s2-num">STEP 2 / 2</div>
+      <div class="step-action" id="s2-action">📦 荷物をスキャン</div>
+      <div class="invoice-reminder" id="invoice-reminder">伝票: －</div>
+    </div>
     <div class="scan-frame-wrap">
       <div class="scan-frame"><span></span><div class="scan-line"></div></div>
     </div>
-
-    <!-- STEP1完了オーバーレイ -->
-    <div class="scan-ok-overlay hidden" id="ok-overlay">
-      <div class="scan-ok-icon">✅</div>
-      <div class="scan-ok-code" id="ok-code">1234567890123</div>
-      <button class="scan-ok-next" id="ok-next-btn" onclick="proceedToStep2()">
-        <span id="ok-next-label">次へ →</span>
-      </button>
-    </div>
   </div>
-
   <div class="scan-bottom">
-    <div class="scan-status-box">
-      <div class="status-icon" id="status-icon">📋</div>
+    <div class="status-box">
+      <div class="status-icon">📦</div>
       <div>
-        <div class="status-label" id="status-label">伝票コード</div>
-        <div class="status-code empty" id="status-code" id="status-code">－</div>
+        <div class="status-label" id="s2-label">荷物コード</div>
+        <div class="status-code empty" id="status-code">スキャン待ち...</div>
       </div>
     </div>
   </div>
@@ -199,7 +257,7 @@
   <div class="result-title match" id="result-title">一致</div>
   <div class="result-codes">
     <div class="result-code-row">
-      <span class="result-code-label" id="r-label-invoice">伝票</span>
+      <span class="result-code-label" id="r-label-inv">伝票</span>
       <span class="result-code-val" id="r-invoice">-</span>
     </div>
     <div class="result-code-row">
@@ -208,8 +266,8 @@
     </div>
   </div>
   <div class="result-actions">
-    <button class="btn-next" id="btn-next-scan" onclick="nextScan()"><span id="next-label">次の荷物へ →</span></button>
-    <button class="btn-home" onclick="goHome()"><span id="home-label">ホームへ戻る</span></button>
+    <button class="btn-primary" onclick="nextScan()"><span id="next-label">次の荷物へ →</span></button>
+    <button class="btn-ghost" onclick="goHome()"><span id="home-label">ホームへ戻る</span></button>
   </div>
 </div>
 
@@ -223,101 +281,28 @@
   <div class="log-list" id="log-list"></div>
 </div>
 
+<canvas id="canvas"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-// ── 多言語辞書 ──
+// ── I18N ──
 const I18N = {
-  ja: {
-    homeTitle:'照合', homeSub:'伝票と荷物のバーコードを突き合わせる', homeStart:'スキャン開始',
-    step1Num:'STEP 1 / 2', step1Action:'📋 伝票をスキャン',
-    step2Num:'STEP 2 / 2', step2Action:'📦 荷物をスキャン',
-    statusInvoice:'伝票コード', statusItem:'荷物コード',
-    okNext:'次へ →', match:'一致', mismatch:'不一致',
-    rInvoice:'伝票', rItem:'荷物', nextScan:'次の荷物へ →', goHome:'ホームへ戻る',
-    logTitle:'スキャン履歴', logClear:'全削除', logEmpty:'履歴がありません',
-    langChange:'🌏 言語変更', logBtn:'ログを見る'
-  },
-  en: {
-    homeTitle:'Scan', homeSub:'Match invoice barcode with item barcode', homeStart:'Start Scanning',
-    step1Num:'STEP 1 / 2', step1Action:'📋 Scan Invoice',
-    step2Num:'STEP 2 / 2', step2Action:'📦 Scan Item',
-    statusInvoice:'Invoice Code', statusItem:'Item Code',
-    okNext:'Next →', match:'MATCH', mismatch:'MISMATCH',
-    rInvoice:'Invoice', rItem:'Item', nextScan:'Next Item →', goHome:'Back to Home',
-    logTitle:'Scan History', logClear:'Clear All', logEmpty:'No history yet',
-    langChange:'🌏 Language', logBtn:'View Log'
-  },
-  zh: {
-    homeTitle:'核对', homeSub:'核对送货单与货物条形码', homeStart:'开始扫描',
-    step1Num:'第 1 步 / 共 2 步', step1Action:'📋 扫描送货单',
-    step2Num:'第 2 步 / 共 2 步', step2Action:'📦 扫描货物',
-    statusInvoice:'送货单编码', statusItem:'货物编码',
-    okNext:'下一步 →', match:'一致', mismatch:'不一致',
-    rInvoice:'送货单', rItem:'货物', nextScan:'下一件货物 →', goHome:'返回主页',
-    logTitle:'扫描记录', logClear:'全部删除', logEmpty:'暂无记录',
-    langChange:'🌏 语言', logBtn:'查看记录'
-  },
-  vi: {
-    homeTitle:'Đối chiếu', homeSub:'Đối chiếu mã vạch phiếu giao hàng và hàng hóa', homeStart:'Bắt đầu quét',
-    step1Num:'BƯỚC 1 / 2', step1Action:'📋 Quét phiếu giao hàng',
-    step2Num:'BƯỚC 2 / 2', step2Action:'📦 Quét hàng hóa',
-    statusInvoice:'Mã phiếu giao hàng', statusItem:'Mã hàng hóa',
-    okNext:'Tiếp theo →', match:'KHỚP', mismatch:'KHÔNG KHỚP',
-    rInvoice:'Phiếu', rItem:'Hàng', nextScan:'Hàng tiếp theo →', goHome:'Về trang chủ',
-    logTitle:'Lịch sử quét', logClear:'Xóa tất cả', logEmpty:'Chưa có lịch sử',
-    langChange:'🌏 Ngôn ngữ', logBtn:'Xem lịch sử'
-  },
-  tl: {
-    homeTitle:'Tsek', homeSub:'Itugma ang barcode ng invoice at kalakal', homeStart:'Simulan ang Pag-scan',
-    step1Num:'HAKBANG 1 / 2', step1Action:'📋 I-scan ang Invoice',
-    step2Num:'HAKBANG 2 / 2', step2Action:'📦 I-scan ang Kalakal',
-    statusInvoice:'Code ng Invoice', statusItem:'Code ng Kalakal',
-    okNext:'Susunod →', match:'TUGMA', mismatch:'HINDI TUGMA',
-    rInvoice:'Invoice', rItem:'Kalakal', nextScan:'Susunod na Kalakal →', goHome:'Bumalik sa Home',
-    logTitle:'Kasaysayan', logClear:'Burahin Lahat', logEmpty:'Walang kasaysayan',
-    langChange:'🌏 Wika', logBtn:'Tingnan ang Log'
-  },
-  id: {
-    homeTitle:'Cek', homeSub:'Cocokkan barcode surat jalan dan barang', homeStart:'Mulai Scan',
-    step1Num:'LANGKAH 1 / 2', step1Action:'📋 Scan Surat Jalan',
-    step2Num:'LANGKAH 2 / 2', step2Action:'📦 Scan Barang',
-    statusInvoice:'Kode Surat Jalan', statusItem:'Kode Barang',
-    okNext:'Lanjut →', match:'COCOK', mismatch:'TIDAK COCOK',
-    rInvoice:'Surat Jalan', rItem:'Barang', nextScan:'Barang Berikutnya →', goHome:'Kembali ke Beranda',
-    logTitle:'Riwayat Scan', logClear:'Hapus Semua', logEmpty:'Belum ada riwayat',
-    langChange:'🌏 Bahasa', logBtn:'Lihat Log'
-  }
+  ja:{ homeTitle:'照合', homeSub:'伝票の数字をカメラで読取→荷物をスキャン', homeStart:'開始', s1Num:'STEP 1 / 2', s1Action:'📋 伝票の数字にカメラを向ける', s1Confirm:'次へ → 荷物をスキャン', s2Num:'STEP 2 / 2', s2Action:'📦 荷物をスキャン', s2Label:'荷物コード', invReminder:'伝票: ', match:'一致', mismatch:'不一致', rInv:'伝票', rItem:'荷物', next:'次の荷物へ →', goHome:'ホームへ戻る', logTitle:'スキャン履歴', logClear:'全削除', logEmpty:'履歴がありません', logBtn:'ログを見る' },
+  en:{ homeTitle:'Scan', homeSub:'Camera reads invoice number → Scan item barcode', homeStart:'Start', s1Num:'STEP 1 / 2', s1Action:'📋 Point camera at invoice number', s1Confirm:'Next → Scan Item', s2Num:'STEP 2 / 2', s2Action:'📦 Scan Item Barcode', s2Label:'Item Code', invReminder:'Invoice: ', match:'MATCH', mismatch:'MISMATCH', rInv:'Invoice', rItem:'Item', next:'Next Item →', goHome:'Back to Home', logTitle:'History', logClear:'Clear All', logEmpty:'No history', logBtn:'View Log' },
+  zh:{ homeTitle:'核对', homeSub:'摄像头读取送货单号→扫描货物条码', homeStart:'开始', s1Num:'第1步/共2步', s1Action:'📋 将摄像头对准送货单号', s1Confirm:'下一步→扫描货物', s2Num:'第2步/共2步', s2Action:'📦 扫描货物条码', s2Label:'货物编码', invReminder:'送货单: ', match:'一致', mismatch:'不一致', rInv:'送货单', rItem:'货物', next:'下一件→', goHome:'返回主页', logTitle:'记录', logClear:'全部删除', logEmpty:'暂无记录', logBtn:'查看记录' },
+  vi:{ homeTitle:'Đối chiếu', homeSub:'Camera đọc số phiếu→Quét mã vạch hàng', homeStart:'Bắt đầu', s1Num:'BƯỚC 1/2', s1Action:'📋 Hướng camera vào số phiếu', s1Confirm:'Tiếp→Quét hàng', s2Num:'BƯỚC 2/2', s2Action:'📦 Quét mã vạch hàng hóa', s2Label:'Mã hàng', invReminder:'Phiếu: ', match:'KHỚP', mismatch:'KHÔNG KHỚP', rInv:'Phiếu', rItem:'Hàng', next:'Hàng tiếp→', goHome:'Về trang chủ', logTitle:'Lịch sử', logClear:'Xóa tất cả', logEmpty:'Chưa có', logBtn:'Xem lịch sử' },
+  tl:{ homeTitle:'Tsek', homeSub:'Camera nagbabasa ng invoice number→I-scan barcode', homeStart:'Simulan', s1Num:'HAKBANG 1/2', s1Action:'📋 Ituro ang camera sa invoice number', s1Confirm:'Susunod→I-scan ang Kalakal', s2Num:'HAKBANG 2/2', s2Action:'📦 I-scan ang Barcode ng Kalakal', s2Label:'Code ng Kalakal', invReminder:'Invoice: ', match:'TUGMA', mismatch:'HINDI TUGMA', rInv:'Invoice', rItem:'Kalakal', next:'Susunod→', goHome:'Bumalik', logTitle:'Kasaysayan', logClear:'Burahin Lahat', logEmpty:'Wala pa', logBtn:'Tingnan ang Log' },
+  id:{ homeTitle:'Cek', homeSub:'Kamera baca nomor surat jalan→Scan barcode barang', homeStart:'Mulai', s1Num:'LANGKAH 1/2', s1Action:'📋 Arahkan kamera ke nomor surat jalan', s1Confirm:'Lanjut→Scan Barang', s2Num:'LANGKAH 2/2', s2Action:'📦 Scan Barcode Barang', s2Label:'Kode Barang', invReminder:'Surat Jalan: ', match:'COCOK', mismatch:'TIDAK COCOK', rInv:'Surat Jalan', rItem:'Barang', next:'Barang Berikutnya→', goHome:'Kembali', logTitle:'Riwayat', logClear:'Hapus Semua', logEmpty:'Belum ada', logBtn:'Lihat Log' }
 };
 
 let lang = localStorage.getItem('lang') || null;
 let t = I18N[lang] || I18N['ja'];
-
-function setLang(l) {
-  lang = l;
-  t = I18N[l];
-  localStorage.setItem('lang', l);
-  applyLang();
-  showScreen('home');
-}
-
-function applyLang() {
-  document.getElementById('home-title-sub').textContent = t.homeTitle;
-  document.getElementById('home-sub').textContent = t.homeSub;
-  document.getElementById('home-start-label').textContent = t.homeStart;
-  document.getElementById('home-log-btn').textContent = t.logBtn;
-  document.getElementById('ok-next-label').textContent = t.okNext;
-  document.getElementById('next-label').textContent = t.nextScan;
-  document.getElementById('home-label').textContent = t.goHome;
-  document.getElementById('log-title').textContent = t.logTitle;
-  document.getElementById('log-clear-btn').textContent = t.logClear;
-  document.getElementById('r-label-invoice').textContent = t.rInvoice;
-  document.getElementById('r-label-item').textContent = t.rItem;
-}
-
-// ── STATE ──
-let invoiceCode = null;
-let stream = null;
+let invoiceCode = '';
+let ocrVal = '';
+let stream1 = null, stream2 = null;
 let scanning = false;
-let step = 1;
+let ocrRunning = false;
+let ocrWorker = null;
 let logs = JSON.parse(localStorage.getItem('janlog') || '[]');
 let audioCtx = null;
 
@@ -327,244 +312,274 @@ function getAudio() {
   if (audioCtx.state === 'suspended') audioCtx.resume();
   return audioCtx;
 }
-
-function playBeep() {
-  const ctx = getAudio(); const now = ctx.currentTime;
-  const osc = ctx.createOscillator(); const g = ctx.createGain();
-  osc.connect(g); g.connect(ctx.destination);
-  osc.frequency.value = 1000; osc.type = 'sine';
-  g.gain.setValueAtTime(0.35, now);
-  g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-  osc.start(now); osc.stop(now + 0.12);
-}
-
 function playMatch() {
-  const ctx = getAudio(); const now = ctx.currentTime;
-  [[880,0,0.15],[1320,0.18,0.25]].forEach(([f,d,dur]) => {
-    const o = ctx.createOscillator(); const g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.value=f;
-    g.gain.setValueAtTime(0.4, now+d);
-    g.gain.exponentialRampToValueAtTime(0.001, now+d+dur);
-    o.start(now+d); o.stop(now+d+dur+0.05);
+  const ctx=getAudio(),now=ctx.currentTime;
+  [[880,0,0.15],[1320,0.18,0.25]].forEach(([f,d,dur])=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0.4,now+d);g.gain.exponentialRampToValueAtTime(0.001,now+d+dur);
+    o.start(now+d);o.stop(now+d+dur+0.05);
   });
 }
-
 function playMismatch() {
-  const ctx = getAudio(); const now = ctx.currentTime;
-  [[180,0,0.18],[150,0.22,0.25]].forEach(([f,d,dur]) => {
-    const o = ctx.createOscillator(); const g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination); o.type='sawtooth'; o.frequency.value=f;
-    g.gain.setValueAtTime(0.4, now+d);
-    g.gain.exponentialRampToValueAtTime(0.001, now+d+dur);
-    o.start(now+d); o.stop(now+d+dur+0.05);
+  const ctx=getAudio(),now=ctx.currentTime;
+  [[180,0,0.18],[150,0.22,0.25]].forEach(([f,d,dur])=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);o.type='sawtooth';o.frequency.value=f;
+    g.gain.setValueAtTime(0.4,now+d);g.gain.exponentialRampToValueAtTime(0.001,now+d+dur);
+    o.start(now+d);o.stop(now+d+dur+0.05);
   });
 }
 
-// ── SCREENS ──
+// ── I18N ──
+function setLang(l) { lang=l; t=I18N[l]; localStorage.setItem('lang',l); applyLang(); showScreen('home'); }
+function applyLang() {
+  document.getElementById('home-title-sub').textContent=t.homeTitle;
+  document.getElementById('home-sub').textContent=t.homeSub;
+  document.getElementById('home-start-label').textContent=t.homeStart;
+  document.getElementById('home-log-btn').textContent=t.logBtn;
+  document.getElementById('s1-num').textContent=t.s1Num;
+  document.getElementById('s1-action').textContent=t.s1Action;
+  document.getElementById('s1-confirm').textContent=t.s1Confirm;
+  document.getElementById('s2-num').textContent=t.s2Num;
+  document.getElementById('s2-action').textContent=t.s2Action;
+  document.getElementById('s2-label').textContent=t.s2Label;
+  document.getElementById('r-label-inv').textContent=t.rInv;
+  document.getElementById('r-label-item').textContent=t.rItem;
+  document.getElementById('next-label').textContent=t.next;
+  document.getElementById('home-label').textContent=t.goHome;
+  document.getElementById('log-title').textContent=t.logTitle;
+  document.getElementById('log-clear-btn').textContent=t.logClear;
+}
+
 function showScreen(name) {
-  ['lang','home','scan','result','log'].forEach(s => {
-    document.getElementById('screen-'+s).classList.toggle('hidden', s !== name);
+  ['lang','home','ocr','scan','result','log'].forEach(s=>{
+    document.getElementById('screen-'+s).classList.toggle('hidden',s!==name);
   });
 }
-
 function goHome() {
-  stopCamera();
-  invoiceCode = null; step = 1;
+  stopCam1(); stopCam2();
+  ocrVal=''; invoiceCode='';
   showScreen('home');
 }
-
-// ── SCAN ──
-async function startScan() {
-  getAudio(); // iOS: AudioContext初期化をタップ時に
-  showScreen('scan');
-  step = 1; invoiceCode = null;
-  document.getElementById('ok-overlay').classList.add('hidden');
-  updateStepUI();
-  await startCamera();
-  startDecoding();
+function backToOCR() {
+  stopCam2();
+  showScreen('ocr');
+  startCam1().then(()=>startOCRLoop());
 }
 
-function proceedToStep2() {
-  // タップ時に音を鳴らす（iOS対応）
-  playBeep();
-  if (navigator.vibrate) navigator.vibrate(80);
-  document.getElementById('ok-overlay').classList.add('hidden');
-  step = 2;
-  updateStepUI();
-  scanning = true;
-  if ('BarcodeDetector' in window) {
-    startDecoding();
-  }
-  // ZXing: scanning=trueで自動再開
-}
-
-function nextScan() {
+// ── OCR STEP1 ──
+async function startFlow() {
   getAudio();
-  step = 2; // 次の荷物へ（伝票コードはそのまま）
-  document.getElementById('ok-overlay').classList.add('hidden');
-  updateStepUI();
-  showScreen('scan');
-  scanning = true;
-  startDecoding();
+  ocrVal='';
+  updateFixDisplay();
+  showScreen('ocr');
+  await startCam1();
+  await initOCR();
+  startOCRLoop();
 }
 
-function updateStepUI() {
-  const banner = document.getElementById('step-banner');
-  const numText = document.getElementById('step-num-text');
-  const actionText = document.getElementById('step-action-text');
-  const icon = document.getElementById('status-icon');
-  const slabel = document.getElementById('status-label');
-  const scode = document.getElementById('status-code');
-  const dot1 = document.getElementById('dot1');
-  const dot2 = document.getElementById('dot2');
-
-  if (step === 1) {
-    banner.className = 'step-banner s1';
-    numText.textContent = t.step1Num;
-    actionText.textContent = t.step1Action;
-    icon.textContent = '📋';
-    slabel.textContent = t.statusInvoice;
-    scode.textContent = '－'; scode.className = 'status-code empty';
-    dot1.classList.add('active'); dot2.classList.remove('active');
-  } else {
-    banner.className = 'step-banner s2';
-    numText.textContent = t.step2Num;
-    actionText.textContent = t.step2Action;
-    icon.textContent = '📦';
-    slabel.textContent = invoiceCode || t.statusItem;
-    scode.textContent = '－'; scode.className = 'status-code empty';
-    dot1.classList.add('active'); dot2.classList.add('active');
-  }
+async function initOCR() {
+  if (ocrWorker) return;
+  ocrWorker = await Tesseract.createWorker('eng', 1, {
+    logger: ()=>{}
+  });
+  await ocrWorker.setParameters({
+    tessedit_char_whitelist: '0123456789',
+    tessedit_pageseg_mode: '7', // 単一行
+  });
 }
 
-// ── CAMERA ──
-async function startCamera() {
+async function startCam1() {
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video:{ facingMode:'environment', width:{ideal:1280}, height:{ideal:720} }
+    stream1 = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}
     });
-    document.getElementById('video').srcObject = stream;
+    document.getElementById('video1').srcObject = stream1;
   } catch(e) { alert('カメラにアクセスできません'); }
 }
-
-function stopCamera() {
-  if (stream) { stream.getTracks().forEach(t=>t.stop()); stream=null; }
-  scanning = false;
+function stopCam1() {
+  if (stream1) { stream1.getTracks().forEach(t=>t.stop()); stream1=null; }
+  ocrRunning=false;
 }
 
-// ── DECODE ──
-let codeReader = null;
+function startOCRLoop() {
+  ocrRunning = true;
+  loopOCR();
+}
 
+async function loopOCR() {
+  if (!ocrRunning) return;
+  const video = document.getElementById('video1');
+  if (video.readyState < 2) { setTimeout(loopOCR, 300); return; }
+
+  // 枠の中心部分だけをキャプチャ
+  const canvas = document.getElementById('canvas');
+  const vw = video.videoWidth, vh = video.videoHeight;
+  // 横長の枠：中央の幅70%、高さ20%
+  const cropW = Math.floor(vw * 0.7);
+  const cropH = Math.floor(vh * 0.22);
+  const cropX = Math.floor((vw - cropW) / 2);
+  const cropY = Math.floor((vh - cropH) / 2);
+  canvas.width = cropW; canvas.height = cropH;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+  // コントラスト強調（グレースケール＋2値化）
+  const imgData = ctx.getImageData(0,0,cropW,cropH);
+  const d = imgData.data;
+  for (let i=0; i<d.length; i+=4) {
+    const gray = 0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+    const v = gray > 128 ? 255 : 0;
+    d[i]=d[i+1]=d[i+2]=v;
+  }
+  ctx.putImageData(imgData,0,0);
+
+  try {
+    const result = await ocrWorker.recognize(canvas);
+    const raw = result.data.text;
+    // 数字だけ抽出、8桁以上なら採用
+    const digits = raw.replace(/[^0-9]/g,'');
+    if (digits.length >= 8 && digits.length <= 13) {
+      ocrVal = digits;
+      updateFixDisplay();
+    }
+  } catch(e) {}
+
+  if (ocrRunning) setTimeout(loopOCR, 800);
+}
+
+// 修正テンキー
+function fixKey(k) {
+  if (k==='C') { ocrVal=''; }
+  else if (k==='.') { /* 無視 */ }
+  else if (ocrVal.length < 13) { ocrVal += k; }
+  updateFixDisplay();
+}
+function fixDel() { ocrVal=ocrVal.slice(0,-1); updateFixDisplay(); }
+
+function updateFixDisplay() {
+  const el = document.getElementById('fix-display');
+  const btn = document.getElementById('ocr-confirm-btn');
+  el.textContent = ocrVal || '－';
+  el.className = ocrVal ? 'fix-display has-val' : 'fix-display';
+  const ok = ocrVal.length >= 8;
+  btn.disabled = !ok;
+  btn.className = 'ocr-confirm-btn' + (ok ? ' active' : '');
+}
+
+function confirmOCR() {
+  if (ocrVal.length < 8) return;
+  getAudio();
+  invoiceCode = ocrVal;
+  stopCam1();
+  document.getElementById('invoice-reminder').textContent = t.invReminder + invoiceCode;
+  showScreen('scan');
+  startCam2().then(()=>startDecoding());
+}
+
+// ── SCAN STEP2 ──
+async function startCam2() {
+  try {
+    stream2 = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}
+    });
+    document.getElementById('video2').srcObject = stream2;
+  } catch(e) { alert('カメラにアクセスできません'); }
+}
+function stopCam2() {
+  if (stream2) { stream2.getTracks().forEach(t=>t.stop()); stream2=null; }
+  scanning=false;
+}
+
+let codeReader=null;
 function startDecoding() {
-  scanning = true;
-  const video = document.getElementById('video');
+  scanning=true;
+  const video=document.getElementById('video2');
   if ('BarcodeDetector' in window) {
-    const det = new BarcodeDetector({formats:['ean_13','ean_8','code_128','qr_code']});
-    const loop = async () => {
+    const det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','qr_code','itf']});
+    const loop=async()=>{
       if (!scanning) return;
-      try { const r = await det.detect(video); if (r.length) { onDetected(r[0].rawValue); return; } } catch(e) {}
+      try { const r=await det.detect(video); if(r.length){onDetected(r[0].rawValue);return;} } catch(e){}
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
   } else {
     if (!window.ZXing) {
-      const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
-      s.onload = initZXing;
-      document.head.appendChild(s);
+      const s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+      s.onload=initZXing; document.head.appendChild(s);
     } else { initZXing(); }
   }
 }
-
 function initZXing() {
-  const hints = new Map();
+  const hints=new Map();
   hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.QR_CODE]);
-  codeReader = new ZXing.BrowserMultiFormatReader(hints, 300);
-  codeReader.decodeFromVideoDevice(null,'video',(result,err) => {
-    if (result && scanning) onDetected(result.getText());
+  codeReader=new ZXing.BrowserMultiFormatReader(hints,300);
+  codeReader.decodeFromVideoDevice(null,'video2',(result,err)=>{
+    if(result&&scanning) onDetected(result.getText());
   });
 }
 
-// ── ON DETECTED ──
 function onDetected(code) {
-  if (!scanning) return;
-  scanning = false;
-
-  if (step === 1) {
-    invoiceCode = code;
-    // STEP1完了オーバーレイを表示（タップで音→STEP2へ）
-    document.getElementById('ok-code').textContent = code;
-    document.getElementById('ok-overlay').classList.remove('hidden');
-    // バイブのみ（音はタップ時）
-    if (navigator.vibrate) navigator.vibrate(60);
-  } else {
-    const itemCode = code;
-    const isMatch = (invoiceCode === itemCode);
-    saveLog(invoiceCode, itemCode, isMatch);
-    if (codeReader) { try { codeReader.reset(); } catch(e){} }
-    stopCamera();
-    showResult(invoiceCode, itemCode, isMatch);
-  }
+  if(!scanning) return; scanning=false;
+  if(codeReader){try{codeReader.reset();}catch(e){}}
+  stopCam2();
+  const isMatch=(invoiceCode===code);
+  saveLog(invoiceCode,code,isMatch);
+  showResult(invoiceCode,code,isMatch);
 }
 
-// ── RESULT ──
-function showResult(invoice, item, isMatch) {
-  const screen = document.getElementById('screen-result');
-  screen.className = 'screen ' + (isMatch ? 'match' : 'mismatch');
-  document.getElementById('result-icon').textContent = isMatch ? '✅' : '❌';
-  const title = document.getElementById('result-title');
-  title.textContent = isMatch ? t.match : t.mismatch;
-  title.className = 'result-title ' + (isMatch ? 'match' : 'mismatch');
-  document.getElementById('r-invoice').textContent = invoice;
-  document.getElementById('r-item').textContent = item;
+function nextScan() {
+  getAudio();
+  document.getElementById('invoice-reminder').textContent=t.invReminder+invoiceCode;
+  showScreen('scan');
+  startCam2().then(()=>startDecoding());
+}
 
-  // 音はbtn-nextタップ時に鳴らす（iOS対応）
-  // 先にresult画面を表示してから音
+function showResult(invoice,item,isMatch) {
+  const screen=document.getElementById('screen-result');
+  screen.className='screen '+(isMatch?'match':'mismatch');
+  document.getElementById('result-icon').textContent=isMatch?'✅':'❌';
+  const title=document.getElementById('result-title');
+  title.textContent=isMatch?t.match:t.mismatch;
+  title.className='result-title '+(isMatch?'match':'mismatch');
+  document.getElementById('r-invoice').textContent=invoice;
+  document.getElementById('r-item').textContent=item;
   showScreen('result');
-
-  // 少し遅らせて音（画面遷移のタップが原因で鳴ることを利用）
-  setTimeout(() => {
-    if (isMatch) { playMatch(); if (navigator.vibrate) navigator.vibrate(150); }
-    else { playMismatch(); if (navigator.vibrate) navigator.vibrate([100,50,100,50,200]); }
-  }, 100);
+  setTimeout(()=>{
+    if(isMatch){playMatch();if(navigator.vibrate)navigator.vibrate(150);}
+    else{playMismatch();if(navigator.vibrate)navigator.vibrate([100,50,100,50,200]);}
+  },100);
 }
 
-// ── LOG ──
-function saveLog(invoice, item, isMatch) {
-  logs.unshift({ ts:new Date().toISOString(), invoice, item, match:isMatch });
-  if (logs.length > 200) logs.pop();
-  localStorage.setItem('janlog', JSON.stringify(logs));
+function saveLog(invoice,item,isMatch) {
+  logs.unshift({ts:new Date().toISOString(),invoice,item,match:isMatch});
+  if(logs.length>200) logs.pop();
+  localStorage.setItem('janlog',JSON.stringify(logs));
 }
-
 function showLog() {
-  const list = document.getElementById('log-list');
-  if (!logs.length) {
-    list.innerHTML = `<div class="log-empty">${t.logEmpty}</div>`;
-  } else {
-    list.innerHTML = logs.map(l => {
-      const dt = new Date(l.ts);
-      const time = dt.toLocaleDateString('ja-JP') + ' ' + dt.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
-      const cls = l.match ? 'match' : 'mismatch';
-      const label = l.match ? t.match : t.mismatch;
-      return `<div class="log-item ${cls}">
-        <div class="log-item-top"><span class="log-badge ${cls}">${label}</span><span class="log-time">${time}</span></div>
-        <div class="log-codes">${t.rInvoice} <span>${l.invoice}</span><br>${t.rItem} <span>${l.item}</span></div>
+  const list=document.getElementById('log-list');
+  list.innerHTML=logs.length===0
+    ?`<div class="log-empty">${t.logEmpty}</div>`
+    :logs.map(l=>{
+      const dt=new Date(l.ts);
+      const time=dt.toLocaleDateString('ja-JP')+' '+dt.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+      const cls=l.match?'match':'mismatch';
+      return`<div class="log-item ${cls}">
+        <div class="log-item-top"><span class="log-badge ${cls}">${l.match?t.match:t.mismatch}</span><span class="log-time">${time}</span></div>
+        <div class="log-codes">${t.rInv} <span>${l.invoice}</span><br>${t.rItem} <span>${l.item}</span></div>
       </div>`;
     }).join('');
-  }
-  showLog_screen();
+  showScreen('log');
 }
-
-function showLog_screen() { showScreen('log'); }
 function clearLog() {
-  if (confirm(t.logClear + '?')) { logs=[]; localStorage.removeItem('janlog'); showLog(); }
+  if(confirm(t.logClear+'?')){logs=[];localStorage.removeItem('janlog');showLog();}
 }
 
-// ── INIT ──
-if (lang) { applyLang(); showScreen('home'); }
-else { showScreen('lang'); }
-
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+// INIT
+if(lang){applyLang();showScreen('home');}else{showScreen('lang');}
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
