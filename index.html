@@ -9,557 +9,152 @@
   <title>JAN Scan</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
     :root {
-      --bg: #111111;
-      --surface: #1a1a1a;
-      --border: #2a2a2a;
-      --green: #00C853;
-      --green-dark: #00833F;
-      --red: #FF1744;
-      --text: #FFFFFF;
-      --text-dim: #888888;
-      --amber: #FFB300;
+      --bg:#111111; --surface:#1a1a1a; --border:#2a2a2a;
+      --green:#00C853; --green-dark:#00833F; --red:#FF1744;
+      --text:#FFFFFF; --text-dim:#888888; --amber:#FFB300;
     }
+    html,body { height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:-apple-system,'Helvetica Neue',sans-serif; }
 
-    html, body {
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, 'Helvetica Neue', sans-serif;
-    }
+    .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; transition:opacity 0.2s,transform 0.2s; }
+    .screen.hidden { opacity:0; pointer-events:none; transform:scale(0.97); }
 
-    /* ── SCREENS ── */
-    .screen {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      transition: opacity 0.2s, transform 0.2s;
-    }
-
-    .screen.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(0.97);
-    }
+    /* ── LANG SELECT ── */
+    #screen-lang { background:var(--bg); gap:12px; }
+    .lang-title { font-size:22px; font-weight:900; margin-bottom:8px; }
+    .lang-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; max-width:320px; }
+    .lang-btn { height:60px; background:var(--surface); border:1px solid var(--border); border-radius:14px; color:var(--text); font-size:17px; font-weight:700; cursor:pointer; transition:border-color 0.1s,background 0.1s; display:flex; align-items:center; justify-content:center; gap:8px; }
+    .lang-btn:active { background:var(--green-dark); border-color:var(--green); }
 
     /* ── HOME ── */
-    #screen-home {
-      background: var(--bg);
-      gap: 0;
-    }
-
-    .home-logo {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.25em;
-      color: var(--green-dark);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    .home-title {
-      font-size: 48px;
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      line-height: 1;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    .home-title span {
-      color: var(--green);
-    }
-
-    .home-sub {
-      font-size: 14px;
-      color: var(--text-dim);
-      margin-bottom: 48px;
-      font-weight: 400;
-    }
-
-    .home-btn {
-      width: 100%;
-      max-width: 320px;
-      height: 72px;
-      background: var(--green);
-      color: #000;
-      border: none;
-      border-radius: 16px;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: transform 0.1s, background 0.1s;
-    }
-
-    .home-btn:active {
-      transform: scale(0.97);
-      background: #00a844;
-    }
-
-    .home-btn-icon {
-      font-size: 28px;
-    }
-
-    .log-btn {
-      margin-top: 16px;
-      width: 100%;
-      max-width: 320px;
-      height: 52px;
-      background: transparent;
-      color: var(--text-dim);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color 0.1s, color 0.1s;
-    }
-
-    .log-btn:active {
-      border-color: var(--green);
-      color: var(--green);
-    }
-
-    /* ── SCAN SCREEN ── */
-    #screen-scan {
-      background: var(--bg);
-      gap: 0;
-      padding: 0;
-    }
-
-    .scan-header {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      padding: 16px 20px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      z-index: 10;
-      background: linear-gradient(to bottom, rgba(17,17,17,0.95), transparent);
-    }
-
-    .back-btn {
-      width: 40px;
-      height: 40px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      font-size: 18px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .scan-step-label {
-      flex: 1;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-    }
-
-    .step-banner {
-      position: absolute;
-      top: 72px;
-      left: 0;
-      right: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 20px;
-      background: rgba(0,0,0,0.75);
-    }
-
-    .step-banner-text {
-      font-size: 24px;
-      font-weight: 900;
-      letter-spacing: 0.02em;
-    }
-
-    .step-banner-text.step1 { color: var(--amber); }
-    .step-banner-text.step2 { color: var(--green); }
-
-    .step-indicator {
-      display: flex;
-      gap: 6px;
-    }
-
-    .step-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--border);
-      transition: background 0.3s;
-    }
-
-    .step-dot.active {
-      background: var(--green);
-    }
-
-    /* Camera area */
-    .camera-wrap {
-      position: relative;
-      width: 100%;
-      flex: 1;
-      overflow: hidden;
-      background: #000;
-      margin-top: 72px;
-    }
-
-    #video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* Scan frame overlay */
-    .scan-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .scan-frame {
-      width: 260px;
-      height: 120px;
-      position: relative;
-    }
-
-    .scan-frame::before,
-    .scan-frame::after,
-    .scan-frame > span::before,
-    .scan-frame > span::after {
-      content: '';
-      position: absolute;
-      width: 28px;
-      height: 28px;
-      border-color: var(--green);
-      border-style: solid;
-    }
-
-    .scan-frame::before { top: 0; left: 0; border-width: 3px 0 0 3px; }
-    .scan-frame::after  { top: 0; right: 0; border-width: 3px 3px 0 0; }
-    .scan-frame > span::before { bottom: 0; left: 0; border-width: 0 0 3px 3px; }
-    .scan-frame > span::after  { bottom: 0; right: 0; border-width: 0 3px 3px 0; }
-
-    .scan-line {
-      position: absolute;
-      top: 0;
-      left: 4px;
-      right: 4px;
-      height: 2px;
-      background: linear-gradient(to right, transparent, var(--green), transparent);
-      animation: scan 2s ease-in-out infinite;
-    }
-
-    @keyframes scan {
-      0%   { top: 4px; opacity: 1; }
-      90%  { top: calc(100% - 6px); opacity: 1; }
-      100% { top: calc(100% - 6px); opacity: 0; }
-    }
-
-    .scan-hint {
-      position: absolute;
-      bottom: 32px;
-      left: 0;
-      right: 0;
-      text-align: center;
-      font-size: 14px;
-      color: rgba(255,255,255,0.7);
-      font-weight: 500;
-    }
-
-    /* Bottom panel */
-    .scan-bottom {
-      padding: 20px 24px 36px;
-      background: var(--bg);
-      width: 100%;
-    }
-
-    .scan-status-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 20px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-height: 72px;
-    }
-
-    .status-icon {
-      font-size: 28px;
-      flex-shrink: 0;
-    }
-
-    .status-text {
-      flex: 1;
-    }
-
-    .status-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: 2px;
-    }
-
-    .status-code {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .status-code.empty {
-      color: var(--text-dim);
-      font-weight: 400;
-      font-size: 15px;
-    }
-
-    /* ── RESULT SCREEN ── */
-    #screen-result {
-      transition: background 0.3s;
-    }
-
-    #screen-result.match {
-      background: #001a0a;
-    }
-
-    #screen-result.mismatch {
-      background: #1a0005;
-    }
-
-    .result-icon {
-      font-size: 96px;
-      margin-bottom: 16px;
-      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    @keyframes popIn {
-      0%   { transform: scale(0.3); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    .result-title {
-      font-size: 40px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
-    }
-
-    .result-title.match   { color: var(--green); }
-    .result-title.mismatch { color: var(--red); }
-
-    .result-codes {
-      background: rgba(255,255,255,0.05);
-      border-radius: 14px;
-      padding: 16px 20px;
-      width: 100%;
-      max-width: 320px;
-      margin: 20px 0 32px;
-    }
-
-    .result-code-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 0;
-    }
-
-    .result-code-row + .result-code-row {
-      border-top: 1px solid rgba(255,255,255,0.08);
-    }
-
-    .result-code-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-    }
-
-    .result-code-val {
-      font-size: 15px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    .result-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      width: 100%;
-      max-width: 320px;
-    }
-
-    .btn-next {
-      height: 64px;
-      background: var(--green);
-      color: #000;
-      border: none;
-      border-radius: 14px;
-      font-size: 18px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.1s;
-    }
-
-    .btn-next:active { transform: scale(0.97); }
-
-    .btn-home {
-      height: 52px;
-      background: transparent;
-      color: var(--text-dim);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* ── LOG SCREEN ── */
-    #screen-log {
-      padding: 0;
-      justify-content: flex-start;
-      align-items: stretch;
-    }
-
-    .log-header {
-      padding: 60px 20px 16px;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .log-header h2 {
-      flex: 1;
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    .clear-btn {
-      font-size: 13px;
-      color: var(--red);
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-weight: 600;
-      padding: 8px;
-    }
-
-    .log-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .log-empty {
-      text-align: center;
-      color: var(--text-dim);
-      font-size: 15px;
-      margin-top: 48px;
-    }
-
-    .log-item {
-      background: var(--surface);
-      border-radius: 12px;
-      padding: 12px 16px;
-      border-left: 4px solid transparent;
-    }
-
-    .log-item.match    { border-left-color: var(--green); }
-    .log-item.mismatch { border-left-color: var(--red); }
-
-    .log-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-
-    .log-result-badge {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    .log-result-badge.match    { background: rgba(0,200,83,0.15); color: var(--green); }
-    .log-result-badge.mismatch { background: rgba(255,23,68,0.15); color: var(--red); }
-
-    .log-time {
-      font-size: 12px;
-      color: var(--text-dim);
-    }
-
-    .log-codes {
-      font-size: 12px;
-      color: var(--text-dim);
-      line-height: 1.6;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .log-codes span { color: var(--text); font-weight: 600; }
+    #screen-home { background:var(--bg); gap:0; }
+    .home-logo { font-size:13px; font-weight:700; letter-spacing:0.25em; color:var(--green-dark); text-transform:uppercase; margin-bottom:8px; }
+    .home-title { font-size:48px; font-weight:900; letter-spacing:-0.03em; line-height:1; margin-bottom:4px; }
+    .home-title span { color:var(--green); }
+    .home-sub { font-size:14px; color:var(--text-dim); margin-bottom:48px; }
+    .home-btn { width:100%; max-width:320px; height:72px; background:var(--green); color:#000; border:none; border-radius:16px; font-size:20px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; transition:transform 0.1s; }
+    .home-btn:active { transform:scale(0.97); }
+    .home-btn-icon { font-size:28px; }
+    .lang-change-btn { margin-top:16px; width:100%; max-width:320px; height:44px; background:transparent; color:var(--text-dim); border:1px solid var(--border); border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; }
+    .log-btn { margin-top:10px; width:100%; max-width:320px; height:44px; background:transparent; color:var(--text-dim); border:1px solid var(--border); border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; }
+
+    /* ── SCAN ── */
+    #screen-scan { padding:0; }
+    .scan-header { position:absolute; top:0; left:0; right:0; padding:16px 20px; display:flex; align-items:center; gap:12px; z-index:10; background:linear-gradient(to bottom,rgba(17,17,17,0.95),transparent); }
+    .back-btn { width:40px; height:40px; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .step-dots { display:flex; gap:6px; }
+    .step-dot { width:8px; height:8px; border-radius:50%; background:var(--border); transition:background 0.3s; }
+    .step-dot.active { background:var(--green); }
+
+    .camera-wrap { position:relative; width:100%; flex:1; overflow:hidden; background:#000; margin-top:72px; }
+    #video { width:100%; height:100%; object-fit:cover; }
+
+    /* 大きなSTEPバナー */
+    .step-banner { position:absolute; top:0; left:0; right:0; z-index:20; text-align:center; padding:14px 20px 12px; background:rgba(0,0,0,0.82); }
+    .step-num { font-size:13px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:2px; }
+    .step-action { font-size:28px; font-weight:900; line-height:1.1; }
+    .step-banner.s1 .step-num { color:var(--amber); }
+    .step-banner.s1 .step-action { color:var(--amber); }
+    .step-banner.s2 .step-num { color:var(--green); }
+    .step-banner.s2 .step-action { color:var(--green); }
+
+    .scan-frame-wrap { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+    .scan-frame { width:260px; height:110px; position:relative; }
+    .scan-frame::before,.scan-frame::after,.scan-frame>span::before,.scan-frame>span::after { content:''; position:absolute; width:28px; height:28px; border-color:var(--green); border-style:solid; }
+    .scan-frame::before { top:0; left:0; border-width:3px 0 0 3px; }
+    .scan-frame::after  { top:0; right:0; border-width:3px 3px 0 0; }
+    .scan-frame>span::before { bottom:0; left:0; border-width:0 0 3px 3px; }
+    .scan-frame>span::after  { bottom:0; right:0; border-width:0 3px 3px 0; }
+    .scan-line { position:absolute; top:0; left:4px; right:4px; height:2px; background:linear-gradient(to right,transparent,var(--green),transparent); animation:scanline 2s ease-in-out infinite; }
+    @keyframes scanline { 0%{top:4px;opacity:1} 90%{top:calc(100% - 6px);opacity:1} 100%{top:calc(100% - 6px);opacity:0} }
+
+    /* STEP1完了オーバーレイ */
+    .scan-ok-overlay { position:absolute; inset:0; background:rgba(0,180,80,0.18); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:30; }
+    .scan-ok-overlay.hidden { display:none; }
+    .scan-ok-icon { font-size:72px; margin-bottom:12px; animation:popIn 0.3s cubic-bezier(0.175,0.885,0.32,1.275); }
+    .scan-ok-code { font-size:18px; font-weight:800; color:#fff; margin-bottom:24px; font-variant-numeric:tabular-nums; letter-spacing:0.05em; }
+    .scan-ok-next { height:60px; width:240px; background:var(--green); color:#000; border:none; border-radius:14px; font-size:20px; font-weight:900; cursor:pointer; }
+
+    .scan-bottom { padding:16px 24px 32px; background:var(--bg); width:100%; }
+    .scan-status-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:14px; min-height:64px; }
+    .status-icon { font-size:26px; flex-shrink:0; }
+    .status-label { font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); margin-bottom:2px; }
+    .status-code { font-size:19px; font-weight:800; letter-spacing:0.05em; font-variant-numeric:tabular-nums; }
+    .status-code.empty { color:var(--text-dim); font-weight:400; font-size:14px; }
+
+    /* ── RESULT ── */
+    #screen-result { transition:background 0.3s; }
+    #screen-result.match { background:#001a0a; }
+    #screen-result.mismatch { background:#1a0005; }
+    .result-icon { font-size:88px; margin-bottom:12px; animation:popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275); }
+    @keyframes popIn { 0%{transform:scale(0.3);opacity:0} 100%{transform:scale(1);opacity:1} }
+    .result-title { font-size:44px; font-weight:900; letter-spacing:-0.02em; margin-bottom:6px; }
+    .result-title.match { color:var(--green); }
+    .result-title.mismatch { color:var(--red); }
+    .result-codes { background:rgba(255,255,255,0.05); border-radius:14px; padding:14px 18px; width:100%; max-width:320px; margin:16px 0 28px; }
+    .result-code-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; }
+    .result-code-row+.result-code-row { border-top:1px solid rgba(255,255,255,0.08); }
+    .result-code-label { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim); }
+    .result-code-val { font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; }
+    .result-actions { display:flex; flex-direction:column; gap:10px; width:100%; max-width:320px; }
+    .btn-next { height:64px; background:var(--green); color:#000; border:none; border-radius:14px; font-size:18px; font-weight:800; cursor:pointer; }
+    .btn-next:active { transform:scale(0.97); }
+    .btn-home { height:48px; background:transparent; color:var(--text-dim); border:1px solid var(--border); border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; }
+
+    /* ── LOG ── */
+    #screen-log { padding:0; justify-content:flex-start; align-items:stretch; }
+    .log-header { padding:56px 20px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+    .log-header h2 { flex:1; font-size:20px; font-weight:800; }
+    .clear-btn { font-size:13px; color:var(--red); background:none; border:none; cursor:pointer; font-weight:600; padding:8px; }
+    .log-list { flex:1; overflow-y:auto; padding:12px 16px; display:flex; flex-direction:column; gap:8px; }
+    .log-empty { text-align:center; color:var(--text-dim); font-size:15px; margin-top:48px; }
+    .log-item { background:var(--surface); border-radius:12px; padding:12px 16px; border-left:4px solid transparent; }
+    .log-item.match { border-left-color:var(--green); }
+    .log-item.mismatch { border-left-color:var(--red); }
+    .log-item-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    .log-badge { font-size:11px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; padding:3px 8px; border-radius:6px; }
+    .log-badge.match { background:rgba(0,200,83,0.15); color:var(--green); }
+    .log-badge.mismatch { background:rgba(255,23,68,0.15); color:var(--red); }
+    .log-time { font-size:12px; color:var(--text-dim); }
+    .log-codes { font-size:12px; color:var(--text-dim); line-height:1.6; font-variant-numeric:tabular-nums; }
+    .log-codes span { color:var(--text); font-weight:600; }
   </style>
 </head>
 <body>
 
-<!-- ── HOME ── -->
-<div id="screen-home" class="screen">
-  <div class="home-logo">Peregre Logistics</div>
-  <div class="home-title">JAN<span>照合</span></div>
-  <div class="home-sub">伝票と荷物のバーコードを突き合わせる</div>
-  <button class="home-btn" onclick="startScan()">
-    <span class="home-btn-icon">📦</span>
-    スキャン開始
-  </button>
-  <button class="log-btn" onclick="showLog()">ログを見る</button>
+<!-- LANG SELECT -->
+<div id="screen-lang" class="screen">
+  <div class="lang-title">🌏 言語 / Language</div>
+  <div class="lang-grid">
+    <button class="lang-btn" onclick="setLang('ja')">🇯🇵 日本語</button>
+    <button class="lang-btn" onclick="setLang('en')">🇺🇸 English</button>
+    <button class="lang-btn" onclick="setLang('zh')">🇨🇳 中文</button>
+    <button class="lang-btn" onclick="setLang('vi')">🇻🇳 Tiếng Việt</button>
+    <button class="lang-btn" onclick="setLang('tl')">🇵🇭 Filipino</button>
+    <button class="lang-btn" onclick="setLang('id')">🇮🇩 Indonesia</button>
+  </div>
 </div>
 
-<!-- ── SCAN ── -->
+<!-- HOME -->
+<div id="screen-home" class="screen hidden">
+  <div class="home-logo">Peregre Logistics</div>
+  <div class="home-title">JAN<span id="home-title-sub">照合</span></div>
+  <div class="home-sub" id="home-sub">伝票と荷物のバーコードを突き合わせる</div>
+  <button class="home-btn" onclick="startScan()">
+    <span class="home-btn-icon">📦</span>
+    <span id="home-start-label">スキャン開始</span>
+  </button>
+  <button class="lang-change-btn" onclick="showScreen('lang')">🌏 言語変更</button>
+  <button class="log-btn" onclick="showLog()" id="home-log-btn">ログを見る</button>
+</div>
+
+<!-- SCAN -->
 <div id="screen-scan" class="screen hidden">
   <div class="scan-header">
     <button class="back-btn" onclick="goHome()">←</button>
-    <div class="scan-step-label" id="step-label">STEP 1 / 2</div>
-    <div class="step-indicator">
+    <div style="flex:1"></div>
+    <div class="step-dots">
       <div class="step-dot active" id="dot1"></div>
       <div class="step-dot" id="dot2"></div>
     </div>
@@ -567,385 +162,409 @@
 
   <div class="camera-wrap">
     <video id="video" autoplay playsinline muted></video>
-    <div class="step-banner">
-      <div class="step-banner-text step1" id="step-banner-text">📋 STEP 1：伝票をスキャン</div>
+
+    <div class="step-banner s1" id="step-banner">
+      <div class="step-num" id="step-num-text">STEP 1 / 2</div>
+      <div class="step-action" id="step-action-text">📋 伝票をスキャン</div>
     </div>
-    <div class="scan-overlay">
-      <div class="scan-frame">
-        <span></span>
-        <div class="scan-line"></div>
-      </div>
+
+    <div class="scan-frame-wrap">
+      <div class="scan-frame"><span></span><div class="scan-line"></div></div>
     </div>
-    <div class="scan-hint" id="scan-hint">バーコードを枠に合わせてください</div>
+
+    <!-- STEP1完了オーバーレイ -->
+    <div class="scan-ok-overlay hidden" id="ok-overlay">
+      <div class="scan-ok-icon">✅</div>
+      <div class="scan-ok-code" id="ok-code">1234567890123</div>
+      <button class="scan-ok-next" id="ok-next-btn" onclick="proceedToStep2()">
+        <span id="ok-next-label">次へ →</span>
+      </button>
+    </div>
   </div>
 
   <div class="scan-bottom">
     <div class="scan-status-box">
       <div class="status-icon" id="status-icon">📋</div>
-      <div class="status-text">
+      <div>
         <div class="status-label" id="status-label">伝票コード</div>
-        <div class="status-code empty" id="status-code">スキャン待ち...</div>
+        <div class="status-code empty" id="status-code" id="status-code">－</div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ── RESULT ── -->
+<!-- RESULT -->
 <div id="screen-result" class="screen hidden">
   <div class="result-icon" id="result-icon">✅</div>
-  <div class="result-title" id="result-title">一致</div>
+  <div class="result-title match" id="result-title">一致</div>
   <div class="result-codes">
     <div class="result-code-row">
-      <span class="result-code-label">伝票</span>
+      <span class="result-code-label" id="r-label-invoice">伝票</span>
       <span class="result-code-val" id="r-invoice">-</span>
     </div>
     <div class="result-code-row">
-      <span class="result-code-label">荷物</span>
+      <span class="result-code-label" id="r-label-item">荷物</span>
       <span class="result-code-val" id="r-item">-</span>
     </div>
   </div>
   <div class="result-actions">
-    <button class="btn-next" onclick="nextScan()">次の荷物へ →</button>
-    <button class="btn-home" onclick="goHome()">ホームに戻る</button>
+    <button class="btn-next" id="btn-next-scan" onclick="nextScan()"><span id="next-label">次の荷物へ →</span></button>
+    <button class="btn-home" onclick="goHome()"><span id="home-label">ホームへ戻る</span></button>
   </div>
 </div>
 
-<!-- ── LOG ── -->
+<!-- LOG -->
 <div id="screen-log" class="screen hidden">
   <div class="log-header">
     <button class="back-btn" onclick="goHome()">←</button>
-    <h2>スキャン履歴</h2>
-    <button class="clear-btn" onclick="clearLog()">全削除</button>
+    <h2 id="log-title">スキャン履歴</h2>
+    <button class="clear-btn" id="log-clear-btn" onclick="clearLog()">全削除</button>
   </div>
   <div class="log-list" id="log-list"></div>
 </div>
 
-<canvas id="canvas" style="display:none"></canvas>
-
 <script>
-  // ── STATE ──
-  let invoiceCode = null;
-  let stream = null;
-  let scanning = false;
-  let step = 1; // 1=invoice, 2=item
-  let logs = JSON.parse(localStorage.getItem('janlog') || '[]');
-
-  // ── SCREEN CONTROL ──
-  const screens = ['home','scan','result','log'];
-
-  function showScreen(name) {
-    screens.forEach(s => {
-      document.getElementById('screen-' + s).classList.toggle('hidden', s !== name);
-    });
+// ── 多言語辞書 ──
+const I18N = {
+  ja: {
+    homeTitle:'照合', homeSub:'伝票と荷物のバーコードを突き合わせる', homeStart:'スキャン開始',
+    step1Num:'STEP 1 / 2', step1Action:'📋 伝票をスキャン',
+    step2Num:'STEP 2 / 2', step2Action:'📦 荷物をスキャン',
+    statusInvoice:'伝票コード', statusItem:'荷物コード',
+    okNext:'次へ →', match:'一致', mismatch:'不一致',
+    rInvoice:'伝票', rItem:'荷物', nextScan:'次の荷物へ →', goHome:'ホームへ戻る',
+    logTitle:'スキャン履歴', logClear:'全削除', logEmpty:'履歴がありません',
+    langChange:'🌏 言語変更', logBtn:'ログを見る'
+  },
+  en: {
+    homeTitle:'Scan', homeSub:'Match invoice barcode with item barcode', homeStart:'Start Scanning',
+    step1Num:'STEP 1 / 2', step1Action:'📋 Scan Invoice',
+    step2Num:'STEP 2 / 2', step2Action:'📦 Scan Item',
+    statusInvoice:'Invoice Code', statusItem:'Item Code',
+    okNext:'Next →', match:'MATCH', mismatch:'MISMATCH',
+    rInvoice:'Invoice', rItem:'Item', nextScan:'Next Item →', goHome:'Back to Home',
+    logTitle:'Scan History', logClear:'Clear All', logEmpty:'No history yet',
+    langChange:'🌏 Language', logBtn:'View Log'
+  },
+  zh: {
+    homeTitle:'核对', homeSub:'核对送货单与货物条形码', homeStart:'开始扫描',
+    step1Num:'第 1 步 / 共 2 步', step1Action:'📋 扫描送货单',
+    step2Num:'第 2 步 / 共 2 步', step2Action:'📦 扫描货物',
+    statusInvoice:'送货单编码', statusItem:'货物编码',
+    okNext:'下一步 →', match:'一致', mismatch:'不一致',
+    rInvoice:'送货单', rItem:'货物', nextScan:'下一件货物 →', goHome:'返回主页',
+    logTitle:'扫描记录', logClear:'全部删除', logEmpty:'暂无记录',
+    langChange:'🌏 语言', logBtn:'查看记录'
+  },
+  vi: {
+    homeTitle:'Đối chiếu', homeSub:'Đối chiếu mã vạch phiếu giao hàng và hàng hóa', homeStart:'Bắt đầu quét',
+    step1Num:'BƯỚC 1 / 2', step1Action:'📋 Quét phiếu giao hàng',
+    step2Num:'BƯỚC 2 / 2', step2Action:'📦 Quét hàng hóa',
+    statusInvoice:'Mã phiếu giao hàng', statusItem:'Mã hàng hóa',
+    okNext:'Tiếp theo →', match:'KHỚP', mismatch:'KHÔNG KHỚP',
+    rInvoice:'Phiếu', rItem:'Hàng', nextScan:'Hàng tiếp theo →', goHome:'Về trang chủ',
+    logTitle:'Lịch sử quét', logClear:'Xóa tất cả', logEmpty:'Chưa có lịch sử',
+    langChange:'🌏 Ngôn ngữ', logBtn:'Xem lịch sử'
+  },
+  tl: {
+    homeTitle:'Tsek', homeSub:'Itugma ang barcode ng invoice at kalakal', homeStart:'Simulan ang Pag-scan',
+    step1Num:'HAKBANG 1 / 2', step1Action:'📋 I-scan ang Invoice',
+    step2Num:'HAKBANG 2 / 2', step2Action:'📦 I-scan ang Kalakal',
+    statusInvoice:'Code ng Invoice', statusItem:'Code ng Kalakal',
+    okNext:'Susunod →', match:'TUGMA', mismatch:'HINDI TUGMA',
+    rInvoice:'Invoice', rItem:'Kalakal', nextScan:'Susunod na Kalakal →', goHome:'Bumalik sa Home',
+    logTitle:'Kasaysayan', logClear:'Burahin Lahat', logEmpty:'Walang kasaysayan',
+    langChange:'🌏 Wika', logBtn:'Tingnan ang Log'
+  },
+  id: {
+    homeTitle:'Cek', homeSub:'Cocokkan barcode surat jalan dan barang', homeStart:'Mulai Scan',
+    step1Num:'LANGKAH 1 / 2', step1Action:'📋 Scan Surat Jalan',
+    step2Num:'LANGKAH 2 / 2', step2Action:'📦 Scan Barang',
+    statusInvoice:'Kode Surat Jalan', statusItem:'Kode Barang',
+    okNext:'Lanjut →', match:'COCOK', mismatch:'TIDAK COCOK',
+    rInvoice:'Surat Jalan', rItem:'Barang', nextScan:'Barang Berikutnya →', goHome:'Kembali ke Beranda',
+    logTitle:'Riwayat Scan', logClear:'Hapus Semua', logEmpty:'Belum ada riwayat',
+    langChange:'🌏 Bahasa', logBtn:'Lihat Log'
   }
+};
 
-  function goHome() {
-    stopCamera();
-    invoiceCode = null;
-    step = 1;
-    showScreen('home');
-  }
+let lang = localStorage.getItem('lang') || null;
+let t = I18N[lang] || I18N['ja'];
 
-  // ── SCAN START ──
-  async function startScan() {
-    showScreen('scan');
-    step = 1;
-    invoiceCode = null;
-    updateStepUI();
-    await startCamera();
+function setLang(l) {
+  lang = l;
+  t = I18N[l];
+  localStorage.setItem('lang', l);
+  applyLang();
+  showScreen('home');
+}
+
+function applyLang() {
+  document.getElementById('home-title-sub').textContent = t.homeTitle;
+  document.getElementById('home-sub').textContent = t.homeSub;
+  document.getElementById('home-start-label').textContent = t.homeStart;
+  document.getElementById('home-log-btn').textContent = t.logBtn;
+  document.getElementById('ok-next-label').textContent = t.okNext;
+  document.getElementById('next-label').textContent = t.nextScan;
+  document.getElementById('home-label').textContent = t.goHome;
+  document.getElementById('log-title').textContent = t.logTitle;
+  document.getElementById('log-clear-btn').textContent = t.logClear;
+  document.getElementById('r-label-invoice').textContent = t.rInvoice;
+  document.getElementById('r-label-item').textContent = t.rItem;
+}
+
+// ── STATE ──
+let invoiceCode = null;
+let stream = null;
+let scanning = false;
+let step = 1;
+let logs = JSON.parse(localStorage.getItem('janlog') || '[]');
+let audioCtx = null;
+
+// ── AUDIO ──
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playBeep() {
+  const ctx = getAudio(); const now = ctx.currentTime;
+  const osc = ctx.createOscillator(); const g = ctx.createGain();
+  osc.connect(g); g.connect(ctx.destination);
+  osc.frequency.value = 1000; osc.type = 'sine';
+  g.gain.setValueAtTime(0.35, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+  osc.start(now); osc.stop(now + 0.12);
+}
+
+function playMatch() {
+  const ctx = getAudio(); const now = ctx.currentTime;
+  [[880,0,0.15],[1320,0.18,0.25]].forEach(([f,d,dur]) => {
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.4, now+d);
+    g.gain.exponentialRampToValueAtTime(0.001, now+d+dur);
+    o.start(now+d); o.stop(now+d+dur+0.05);
+  });
+}
+
+function playMismatch() {
+  const ctx = getAudio(); const now = ctx.currentTime;
+  [[180,0,0.18],[150,0.22,0.25]].forEach(([f,d,dur]) => {
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination); o.type='sawtooth'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.4, now+d);
+    g.gain.exponentialRampToValueAtTime(0.001, now+d+dur);
+    o.start(now+d); o.stop(now+d+dur+0.05);
+  });
+}
+
+// ── SCREENS ──
+function showScreen(name) {
+  ['lang','home','scan','result','log'].forEach(s => {
+    document.getElementById('screen-'+s).classList.toggle('hidden', s !== name);
+  });
+}
+
+function goHome() {
+  stopCamera();
+  invoiceCode = null; step = 1;
+  showScreen('home');
+}
+
+// ── SCAN ──
+async function startScan() {
+  getAudio(); // iOS: AudioContext初期化をタップ時に
+  showScreen('scan');
+  step = 1; invoiceCode = null;
+  document.getElementById('ok-overlay').classList.add('hidden');
+  updateStepUI();
+  await startCamera();
+  startDecoding();
+}
+
+function proceedToStep2() {
+  // タップ時に音を鳴らす（iOS対応）
+  playBeep();
+  if (navigator.vibrate) navigator.vibrate(80);
+  document.getElementById('ok-overlay').classList.add('hidden');
+  step = 2;
+  updateStepUI();
+  scanning = true;
+  if ('BarcodeDetector' in window) {
     startDecoding();
   }
+  // ZXing: scanning=trueで自動再開
+}
 
-  function nextScan() {
-    // Keep invoice code, scan next item
-    step = 2;
-    updateStepUI();
-    showScreen('scan');
-    startDecoding();
+function nextScan() {
+  getAudio();
+  step = 2; // 次の荷物へ（伝票コードはそのまま）
+  document.getElementById('ok-overlay').classList.add('hidden');
+  updateStepUI();
+  showScreen('scan');
+  scanning = true;
+  startDecoding();
+}
+
+function updateStepUI() {
+  const banner = document.getElementById('step-banner');
+  const numText = document.getElementById('step-num-text');
+  const actionText = document.getElementById('step-action-text');
+  const icon = document.getElementById('status-icon');
+  const slabel = document.getElementById('status-label');
+  const scode = document.getElementById('status-code');
+  const dot1 = document.getElementById('dot1');
+  const dot2 = document.getElementById('dot2');
+
+  if (step === 1) {
+    banner.className = 'step-banner s1';
+    numText.textContent = t.step1Num;
+    actionText.textContent = t.step1Action;
+    icon.textContent = '📋';
+    slabel.textContent = t.statusInvoice;
+    scode.textContent = '－'; scode.className = 'status-code empty';
+    dot1.classList.add('active'); dot2.classList.remove('active');
+  } else {
+    banner.className = 'step-banner s2';
+    numText.textContent = t.step2Num;
+    actionText.textContent = t.step2Action;
+    icon.textContent = '📦';
+    slabel.textContent = invoiceCode || t.statusItem;
+    scode.textContent = '－'; scode.className = 'status-code empty';
+    dot1.classList.add('active'); dot2.classList.add('active');
   }
+}
 
-  function updateStepUI() {
-    const label = document.getElementById('step-label');
-    const hint = document.getElementById('scan-hint');
-    const icon = document.getElementById('status-icon');
-    const slabel = document.getElementById('status-label');
-    const scode = document.getElementById('status-code');
-    const dot1 = document.getElementById('dot1');
-    const dot2 = document.getElementById('dot2');
-
-    const banner = document.getElementById('step-banner-text');
-    if (step === 1) {
-      label.textContent = 'STEP 1 / 2';
-      hint.textContent = 'バーコードを枠に合わせてください';
-      icon.textContent = '📋';
-      slabel.textContent = '伝票コード';
-      scode.textContent = 'スキャン待ち...';
-      scode.className = 'status-code empty';
-      dot1.classList.add('active');
-      dot2.classList.remove('active');
-      banner.textContent = '📋 STEP 1：伝票をスキャン';
-      banner.className = 'step-banner-text step1';
-    } else {
-      label.textContent = 'STEP 2 / 2';
-      hint.textContent = 'バーコードを枠に合わせてください';
-      icon.textContent = '📦';
-      slabel.textContent = invoiceCode ? '伝票 ' + invoiceCode + ' → 荷物' : '荷物コード';
-      scode.textContent = 'スキャン待ち...';
-      scode.className = 'status-code empty';
-      dot1.classList.add('active');
-      dot2.classList.add('active');
-      banner.textContent = '📦 STEP 2：荷物をスキャン';
-      banner.className = 'step-banner-text step2';
-    }
-  }
-
-  // ── CAMERA ──
-  async function startCamera() {
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
-      });
-      document.getElementById('video').srcObject = stream;
-    } catch(e) {
-      alert('カメラにアクセスできません。ブラウザの設定を確認してください。');
-    }
-  }
-
-  function stopCamera() {
-    if (stream) {
-      stream.getTracks().forEach(t => t.stop());
-      stream = null;
-    }
-    scanning = false;
-  }
-
-  // ── BARCODE DECODE (ZXing via CDN) ──
-  let codeReader = null;
-
-  function startDecoding() {
-    scanning = true;
-    const video = document.getElementById('video');
-
-    // Use BarcodeDetector if available (Chrome/Android), fallback to ZXing
-    if ('BarcodeDetector' in window) {
-      const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'qr_code'] });
-      const detect = async () => {
-        if (!scanning) return;
-        try {
-          const codes = await detector.detect(video);
-          if (codes.length > 0) {
-            onDetected(codes[0].rawValue);
-            return;
-          }
-        } catch(e) {}
-        requestAnimationFrame(detect);
-      };
-      requestAnimationFrame(detect);
-    } else {
-      // Fallback: load ZXing dynamically
-      if (!window.ZXing) {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
-        script.onload = () => initZXing();
-        document.head.appendChild(script);
-      } else {
-        initZXing();
-      }
-    }
-  }
-
-  function initZXing() {
-    const hints = new Map();
-    const formats = [
-      ZXing.BarcodeFormat.EAN_13,
-      ZXing.BarcodeFormat.EAN_8,
-      ZXing.BarcodeFormat.CODE_128,
-      ZXing.BarcodeFormat.QR_CODE,
-    ];
-    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
-    codeReader = new ZXing.BrowserMultiFormatReader(hints, 300);
-    codeReader.decodeFromVideoDevice(null, 'video', (result, err) => {
-      if (result && scanning) {
-        onDetected(result.getText());
-      }
+// ── CAMERA ──
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:'environment', width:{ideal:1280}, height:{ideal:720} }
     });
-  }
+    document.getElementById('video').srcObject = stream;
+  } catch(e) { alert('カメラにアクセスできません'); }
+}
 
-  // ── ON DETECTED ──
-  function onDetected(code) {
-    if (!scanning) return;
-    scanning = false;
+function stopCamera() {
+  if (stream) { stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  scanning = false;
+}
 
-    // Vibrate
-    if (navigator.vibrate) navigator.vibrate(80);
+// ── DECODE ──
+let codeReader = null;
 
-    if (step === 1) {
-      // Saved invoice code
-      invoiceCode = code;
-      const scode = document.getElementById('status-code');
-      scode.textContent = code;
-      scode.className = 'status-code';
-
-      // ビープ音（STEP1完了）
-      const ctx = getAudioCtx();
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.connect(g); g.connect(ctx.destination);
-      osc.frequency.value = 1000; osc.type = 'sine';
-      g.gain.setValueAtTime(0.3, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
-      osc.start(); osc.stop(ctx.currentTime + 0.12);
-
-      // 1.5秒待ってからSTEP2へ
-      setTimeout(() => {
-        step = 2;
-        updateStepUI();
-        scanning = true;
-        if ('BarcodeDetector' in window) {
-          startDecoding();
-        } else if (codeReader) {
-          scanning = true;
-        }
-      }, 1500);
-
-    } else {
-      // Compare
-      const itemCode = code;
-      const isMatch = (invoiceCode === itemCode);
-
-      // Save log
-      saveLog(invoiceCode, itemCode, isMatch);
-
-      // Stop camera
-      if (codeReader) { try { codeReader.reset(); } catch(e) {} }
-      stopCamera();
-
-      showResult(invoiceCode, itemCode, isMatch);
-    }
-  }
-
-  // ── SOUND ──
-  let audioCtx = null;
-
-  function getAudioCtx() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    return audioCtx;
-  }
-
-  function playMatch() {
-    // ピンポーン：明るい2音
-    const ctx = getAudioCtx();
-    const now = ctx.currentTime;
-    [[880, 0, 0.15], [1320, 0.18, 0.25]].forEach(([freq, delay, dur]) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.4, now + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
-      osc.start(now + delay);
-      osc.stop(now + delay + dur + 0.05);
-    });
-  }
-
-  function playMismatch() {
-    // ブブー：低い2音
-    const ctx = getAudioCtx();
-    const now = ctx.currentTime;
-    [[180, 0, 0.18], [150, 0.22, 0.25]].forEach(([freq, delay, dur]) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.type = 'sawtooth';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.4, now + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
-      osc.start(now + delay);
-      osc.stop(now + delay + dur + 0.05);
-    });
-  }
-
-  // AudioContextをユーザー操作で初期化（iOS対応）
-  document.addEventListener('touchstart', () => getAudioCtx(), { once: true });
-
-  // ── RESULT ──
-  function showResult(invoice, item, isMatch) {
-    const screen = document.getElementById('screen-result');
-    const icon = document.getElementById('result-icon');
-    const title = document.getElementById('result-title');
-
-    screen.className = 'screen ' + (isMatch ? 'match' : 'mismatch');
-    icon.textContent = isMatch ? '✅' : '❌';
-    title.textContent = isMatch ? '一致' : '不一致';
-    title.className = 'result-title ' + (isMatch ? 'match' : 'mismatch');
-
-    document.getElementById('r-invoice').textContent = invoice;
-    document.getElementById('r-item').textContent = item;
-
-    // 音＋バイブ
-    if (isMatch) {
-      playMatch();
-      if (navigator.vibrate) navigator.vibrate(150);
-    } else {
-      playMismatch();
-      if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
-    }
-
-    showScreen('result');
-  }
-
-  // ── LOG ──
-  function saveLog(invoice, item, isMatch) {
-    const entry = {
-      ts: new Date().toISOString(),
-      invoice,
-      item,
-      match: isMatch
+function startDecoding() {
+  scanning = true;
+  const video = document.getElementById('video');
+  if ('BarcodeDetector' in window) {
+    const det = new BarcodeDetector({formats:['ean_13','ean_8','code_128','qr_code']});
+    const loop = async () => {
+      if (!scanning) return;
+      try { const r = await det.detect(video); if (r.length) { onDetected(r[0].rawValue); return; } } catch(e) {}
+      requestAnimationFrame(loop);
     };
-    logs.unshift(entry);
-    if (logs.length > 200) logs.pop();
-    localStorage.setItem('janlog', JSON.stringify(logs));
+    requestAnimationFrame(loop);
+  } else {
+    if (!window.ZXing) {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+      s.onload = initZXing;
+      document.head.appendChild(s);
+    } else { initZXing(); }
   }
+}
 
-  function showLog() {
-    const list = document.getElementById('log-list');
-    if (logs.length === 0) {
-      list.innerHTML = '<div class="log-empty">履歴がありません</div>';
-    } else {
-      list.innerHTML = logs.map(l => {
-        const dt = new Date(l.ts);
-        const time = dt.toLocaleDateString('ja-JP') + ' ' + dt.toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit'});
-        const cls = l.match ? 'match' : 'mismatch';
-        const label = l.match ? '一致' : '不一致';
-        return `
-          <div class="log-item ${cls}">
-            <div class="log-item-top">
-              <span class="log-result-badge ${cls}">${label}</span>
-              <span class="log-time">${time}</span>
-            </div>
-            <div class="log-codes">
-              伝票 <span>${l.invoice}</span><br>
-              荷物 <span>${l.item}</span>
-            </div>
-          </div>`;
-      }).join('');
-    }
-    showScreen('log');
-  }
+function initZXing() {
+  const hints = new Map();
+  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.QR_CODE]);
+  codeReader = new ZXing.BrowserMultiFormatReader(hints, 300);
+  codeReader.decodeFromVideoDevice(null,'video',(result,err) => {
+    if (result && scanning) onDetected(result.getText());
+  });
+}
 
-  function clearLog() {
-    if (confirm('履歴を全て削除しますか？')) {
-      logs = [];
-      localStorage.removeItem('janlog');
-      showLog();
-    }
-  }
+// ── ON DETECTED ──
+function onDetected(code) {
+  if (!scanning) return;
+  scanning = false;
 
-  // ── SERVICE WORKER ──
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (step === 1) {
+    invoiceCode = code;
+    // STEP1完了オーバーレイを表示（タップで音→STEP2へ）
+    document.getElementById('ok-code').textContent = code;
+    document.getElementById('ok-overlay').classList.remove('hidden');
+    // バイブのみ（音はタップ時）
+    if (navigator.vibrate) navigator.vibrate(60);
+  } else {
+    const itemCode = code;
+    const isMatch = (invoiceCode === itemCode);
+    saveLog(invoiceCode, itemCode, isMatch);
+    if (codeReader) { try { codeReader.reset(); } catch(e){} }
+    stopCamera();
+    showResult(invoiceCode, itemCode, isMatch);
   }
+}
+
+// ── RESULT ──
+function showResult(invoice, item, isMatch) {
+  const screen = document.getElementById('screen-result');
+  screen.className = 'screen ' + (isMatch ? 'match' : 'mismatch');
+  document.getElementById('result-icon').textContent = isMatch ? '✅' : '❌';
+  const title = document.getElementById('result-title');
+  title.textContent = isMatch ? t.match : t.mismatch;
+  title.className = 'result-title ' + (isMatch ? 'match' : 'mismatch');
+  document.getElementById('r-invoice').textContent = invoice;
+  document.getElementById('r-item').textContent = item;
+
+  // 音はbtn-nextタップ時に鳴らす（iOS対応）
+  // 先にresult画面を表示してから音
+  showScreen('result');
+
+  // 少し遅らせて音（画面遷移のタップが原因で鳴ることを利用）
+  setTimeout(() => {
+    if (isMatch) { playMatch(); if (navigator.vibrate) navigator.vibrate(150); }
+    else { playMismatch(); if (navigator.vibrate) navigator.vibrate([100,50,100,50,200]); }
+  }, 100);
+}
+
+// ── LOG ──
+function saveLog(invoice, item, isMatch) {
+  logs.unshift({ ts:new Date().toISOString(), invoice, item, match:isMatch });
+  if (logs.length > 200) logs.pop();
+  localStorage.setItem('janlog', JSON.stringify(logs));
+}
+
+function showLog() {
+  const list = document.getElementById('log-list');
+  if (!logs.length) {
+    list.innerHTML = `<div class="log-empty">${t.logEmpty}</div>`;
+  } else {
+    list.innerHTML = logs.map(l => {
+      const dt = new Date(l.ts);
+      const time = dt.toLocaleDateString('ja-JP') + ' ' + dt.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+      const cls = l.match ? 'match' : 'mismatch';
+      const label = l.match ? t.match : t.mismatch;
+      return `<div class="log-item ${cls}">
+        <div class="log-item-top"><span class="log-badge ${cls}">${label}</span><span class="log-time">${time}</span></div>
+        <div class="log-codes">${t.rInvoice} <span>${l.invoice}</span><br>${t.rItem} <span>${l.item}</span></div>
+      </div>`;
+    }).join('');
+  }
+  showLog_screen();
+}
+
+function showLog_screen() { showScreen('log'); }
+function clearLog() {
+  if (confirm(t.logClear + '?')) { logs=[]; localStorage.removeItem('janlog'); showLog(); }
+}
+
+// ── INIT ──
+if (lang) { applyLang(); showScreen('home'); }
+else { showScreen('lang'); }
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
